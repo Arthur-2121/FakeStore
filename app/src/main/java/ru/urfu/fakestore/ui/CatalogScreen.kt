@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -21,19 +25,65 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import ru.urfu.fakestore.model.Product
-import ru.urfu.fakestore.model.categoryName
-import ru.urfu.fakestore.model.priceText
+import ru.urfu.fakestore.domain.model.Product
+import ru.urfu.fakestore.domain.model.categoryName
+import ru.urfu.fakestore.domain.model.priceText
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogScreen(products: List<Product>, onProductClick: (Int) -> Unit) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        items(products, key = { it.id }) { product ->
-            ProductItem(product, onClick = { onProductClick(product.id) })
+fun CatalogScreen(
+    state: LoadState<List<Product>>,
+    selectedCategory: String?,
+    onCategoryClick: (String?) -> Unit,
+    onRefresh: () -> Unit,
+    onProductClick: (Int) -> Unit
+) {
+    val categories = listOf(
+        null to "Все",
+        "electronics" to "Электроника",
+        "jewelery" to "Украшения",
+        "men's clothing" to "Мужская одежда",
+        "women's clothing" to "Женская одежда"
+    )
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Категории", style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = onRefresh) { Text("Обновить") }
+        }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(categories) { (category, label) ->
+                FilterChip(
+                    selected = selectedCategory == category,
+                    onClick = { onCategoryClick(category) },
+                    label = { Text(label) }
+                )
+            }
+        }
+        when (state) {
+            LoadState.Loading -> LoadingScreen()
+            is LoadState.Error -> ErrorScreen(state.message, onRefresh)
+            is LoadState.Success -> {
+                if (state.data.isEmpty()) {
+                    Text("Товаров нет", modifier = Modifier.padding(16.dp))
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentPadding = PaddingValues(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(state.data, key = { it.id }) { product ->
+                            ProductItem(product, onClick = { onProductClick(product.id) })
+                        }
+                    }
+                }
+            }
         }
     }
 }

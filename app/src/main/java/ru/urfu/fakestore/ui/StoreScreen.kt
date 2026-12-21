@@ -17,12 +17,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -35,9 +35,11 @@ private data class Tab(val route: String, val title: String, val icon: ImageVect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StoreScreen(model: ProductViewModel = viewModel()) {
+fun StoreScreen(model: ProductViewModel) {
     val navController = rememberNavController()
-    val products by model.products.collectAsStateWithLifecycle()
+    val catalog by model.catalog.collectAsStateWithLifecycle()
+    val details by model.details.collectAsStateWithLifecycle()
+    val category by model.category.collectAsStateWithLifecycle()
     val backStack by navController.currentBackStackEntryAsState()
     val route = backStack?.destination?.route ?: "catalog"
     val tabs = listOf(
@@ -89,12 +91,26 @@ fun StoreScreen(model: ProductViewModel = viewModel()) {
             modifier = Modifier.padding(padding)
         ) {
             composable("catalog") {
-                CatalogScreen(products) { id -> navController.navigate("product/$id") }
+                CatalogScreen(
+                    state = catalog,
+                    selectedCategory = category,
+                    onCategoryClick = model::selectCategory,
+                    onRefresh = model::loadProducts,
+                    onProductClick = { id -> navController.navigate("product/$id") }
+                )
             }
             composable("product/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-                val id = entry.arguments?.getInt("id")
-                val product = products.find { it.id == id }
-                ProductScreen(product)
+                val id = entry.arguments?.getInt("id") ?: return@composable
+                LaunchedEffect(id) {
+                    model.loadDetails(id)
+                }
+                when (val state = details) {
+                    LoadState.Loading -> LoadingScreen()
+                    is LoadState.Error -> ErrorScreen(state.message) { model.loadDetails(id) }
+                    is LoadState.Success -> {
+                        if (state.data.id == id) ProductScreen(state.data) else LoadingScreen()
+                    }
+                }
             }
             composable("favorites") {
                 EmptyScreen("В избранном пока ничего нет")

@@ -1,6 +1,6 @@
 package ru.urfu.fakestore.ui
 
-import androidx.compose.foundation.Image
+import coil.compose.AsyncImage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,18 +25,12 @@ import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import ru.urfu.fakestore.R
-import ru.urfu.fakestore.model.Product
-import ru.urfu.fakestore.model.categoryName
-import ru.urfu.fakestore.model.priceText
+import ru.urfu.fakestore.domain.model.Product
+import ru.urfu.fakestore.domain.model.categoryName
+import ru.urfu.fakestore.domain.model.priceText
 
 @Composable
-fun ProductScreen(product: Product?) {
-    if (product == null) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Товар не найден")
-        }
-        return
-    }
+fun ProductScreen(product: Product) {
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -94,8 +88,11 @@ fun ProductPicture(product: Product, modifier: Modifier = Modifier) {
         modifier = modifier.background(Color(0xFFE7EDF3), RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Image(
-            painter = painterResource(picture),
+        AsyncImage(
+            model = product.image,
+            placeholder = painterResource(picture),
+            error = painterResource(picture),
+            fallback = painterResource(picture),
             contentDescription = product.title,
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize().padding(10.dp)
