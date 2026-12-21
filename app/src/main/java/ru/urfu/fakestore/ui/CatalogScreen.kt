@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -29,42 +26,21 @@ import ru.urfu.fakestore.domain.model.Product
 import ru.urfu.fakestore.domain.model.categoryName
 import ru.urfu.fakestore.domain.model.priceText
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogScreen(
     state: LoadState<List<Product>>,
-    selectedCategory: String?,
-    onCategoryClick: (String?) -> Unit,
+    
     onRefresh: () -> Unit,
     onProductClick: (Int) -> Unit
 ) {
-    val categories = listOf(
-        null to "Все",
-        "electronics" to "Электроника",
-        "jewelery" to "Украшения",
-        "men's clothing" to "Мужская одежда",
-        "women's clothing" to "Женская одежда"
-    )
     Column(Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Категории", style = MaterialTheme.typography.titleMedium)
+            Text("Товары", style = MaterialTheme.typography.titleMedium)
             TextButton(onClick = onRefresh) { Text("Обновить") }
-        }
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(categories) { (category, label) ->
-                FilterChip(
-                    selected = selectedCategory == category,
-                    onClick = { onCategoryClick(category) },
-                    label = { Text(label) }
-                )
-            }
         }
         when (state) {
             LoadState.Loading -> LoadingScreen()
@@ -89,7 +65,7 @@ fun CatalogScreen(
 }
 
 @Composable
-private fun ProductItem(product: Product, onClick: () -> Unit) {
+fun ProductItem(product: Product, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)

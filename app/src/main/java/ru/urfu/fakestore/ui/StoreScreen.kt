@@ -8,6 +8,12 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,7 +45,16 @@ fun StoreScreen(model: ProductViewModel) {
     val navController = rememberNavController()
     val catalog by model.catalog.collectAsStateWithLifecycle()
     val details by model.details.collectAsStateWithLifecycle()
-    val category by model.category.collectAsStateWithLifecycle()
+    val filters by model.filters.collectAsStateWithLifecycle()
+    val favorites by model.favorites.collectAsStateWithLifecycle()
+    val favoriteError by model.favoriteError.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(favoriteError) {
+        favoriteError?.let {
+            snackbar.showSnackbar(it)
+            model.clearFavoriteError()
+        }
+    }
     val backStack by navController.currentBackStackEntryAsState()
     val route = backStack?.destination?.route ?: "catalog"
     val tabs = listOf(
@@ -47,23 +62,38 @@ fun StoreScreen(model: ProductViewModel) {
         Tab("favorites", "Избранное", Icons.Default.Favorite),
         Tab("profile", "Профиль", Icons.Default.Person)
     )
-    val isDetails = route == "product/{id}"
+    val isDetails = route == "product/{id}" || route == "favorite/{id}"
+    val isFilters = route == "filters"
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text(if (isDetails) "Товар" else tabs.firstOrNull { it.route == route }?.title ?: "Каталог") },
+                title = { Text(when {
+                    isDetails -> "Товар"
+                    isFilters -> "Фильтры"
+                    else -> tabs.firstOrNull { it.route == route }?.title ?: "Каталог"
+                }) },
                 navigationIcon = {
-                    if (isDetails) {
+                    if (isDetails || isFilters) {
                         IconButton(onClick = { navController.popBackStack() }) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+                        }
+                    }
+                },
+                actions = {
+                    if (route == "catalog") {
+                        IconButton(onClick = { navController.navigate("filters") }) {
+                            BadgedBox(badge = { if (filters.isActive) Badge() }) {
+                                Icon(Icons.Default.Settings, contentDescription = "Фильтры")
+                            }
                         }
                     }
                 }
             )
         },
         bottomBar = {
-            if (!isDetails) {
+            if (!isDetails && !isFilters) {
                 NavigationBar {
                     tabs.forEach { tab ->
                         NavigationBarItem(
@@ -93,8 +123,6 @@ fun StoreScreen(model: ProductViewModel) {
             composable("catalog") {
                 CatalogScreen(
                     state = catalog,
-                    selectedCategory = category,
-                    onCategoryClick = model::selectCategory,
                     onRefresh = model::loadProducts,
                     onProductClick = { id -> navController.navigate("product/$id") }
                 )
@@ -108,12 +136,32 @@ fun StoreScreen(model: ProductViewModel) {
                     LoadState.Loading -> LoadingScreen()
                     is LoadState.Error -> ErrorScreen(state.message) { model.loadDetails(id) }
                     is LoadState.Success -> {
-                        if (state.data.id == id) ProductScreen(state.data) else LoadingScreen()
+                        if (state.data.id == id) {
+                            val saved = favorites.any { it.id == id }
+                            ProductScreen(state.data, saved) {
+                                model.toggleFavorite(state.data, saved)
+                            }
+                        } else LoadingScreen()
                     }
                 }
             }
             composable("favorites") {
-                EmptyScreen("В избранном пока ничего нет")
+                FavoritesScreen(favorites) { id -> navController.navigate("favorite/$id") }
+            }
+            composable("favorite/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+                val id = entry.arguments?.getInt("id")
+                val product = favorites.firstOrNull { it.id == id }
+                if (product != null) {
+                    ProductScreen(product, true) { model.toggleFavorite(product, true) }
+                } else {
+                    EmptyScreen("Товар не найден в избранном")
+                }
+            }
+            composable("filters") {
+                FiltersScreen(filters) {
+                    model.saveFilters(it)
+                    navController.popBackStack()
+                }
             }
             composable("profile") {
                 EmptyScreen("Профиль будет добавлен позже")

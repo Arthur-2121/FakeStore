@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +31,7 @@ import ru.urfu.fakestore.domain.model.categoryName
 import ru.urfu.fakestore.domain.model.priceText
 
 @Composable
-fun ProductScreen(product: Product) {
+fun ProductScreen(product: Product, isFavorite: Boolean, onFavoriteClick: () -> Unit) {
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -70,6 +71,9 @@ fun ProductScreen(product: Product) {
                     top.linkTo(category.bottom, margin = 6.dp)
                     width = Dimension.fillToConstraints
                 })
+        }
+        Button(onClick = onFavoriteClick, modifier = Modifier.fillMaxWidth()) {
+            Text(if (isFavorite) "Удалить из избранного" else "В избранное")
         }
         Text("Описание", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text(product.description, style = MaterialTheme.typography.bodyLarge)
