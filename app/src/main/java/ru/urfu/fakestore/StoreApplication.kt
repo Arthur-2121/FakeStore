@@ -7,6 +7,8 @@ import ru.urfu.fakestore.data.FavoriteDatabase
 import ru.urfu.fakestore.data.FavoriteRepositoryImpl
 import ru.urfu.fakestore.data.FilterPreferences
 import ru.urfu.fakestore.data.ProductRepositoryImpl
+import ru.urfu.fakestore.data.ProfileRepositoryImpl
+import ru.urfu.fakestore.ui.ProfileViewModel
 import ru.urfu.fakestore.data.RetrofitClient
 import ru.urfu.fakestore.domain.GetProduct
 import ru.urfu.fakestore.domain.GetProducts
@@ -18,6 +20,7 @@ class StoreApplication : Application() {
 }
 
 class StoreContainer(context: Context) {
+    private val profile = ProfileRepositoryImpl(context)
     private val preferences = FilterPreferences(context)
     private val filterCache = FilterCache(preferences.load())
     private val database = Room.databaseBuilder(
@@ -25,6 +28,8 @@ class StoreContainer(context: Context) {
     ).build()
     private val favorites = FavoriteRepositoryImpl(database.favoriteDao())
     private val products = ProductRepositoryImpl(RetrofitClient.api)
+
+    fun createProfileViewModel() = ProfileViewModel(profile)
 
     fun createViewModel() = ProductViewModel(
         GetProducts(products), GetProduct(products), preferences, filterCache, favorites

@@ -14,6 +14,9 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,7 +44,8 @@ private data class Tab(val route: String, val title: String, val icon: ImageVect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StoreScreen(model: ProductViewModel) {
+fun StoreScreen(model: ProductViewModel, profileModel: ProfileViewModel) {
+    var pdfUri by rememberSaveable { mutableStateOf("") }
     val navController = rememberNavController()
     val catalog by model.catalog.collectAsStateWithLifecycle()
     val details by model.details.collectAsStateWithLifecycle()
@@ -64,6 +68,8 @@ fun StoreScreen(model: ProductViewModel) {
     )
     val isDetails = route == "product/{id}" || route == "favorite/{id}"
     val isFilters = route == "filters"
+    val isProfileEdit = route == "editProfile"
+    val isResume = route == "resume"
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -72,10 +78,12 @@ fun StoreScreen(model: ProductViewModel) {
                 title = { Text(when {
                     isDetails -> "Товар"
                     isFilters -> "Фильтры"
+                    isProfileEdit -> "Редактирование"
+                    isResume -> "Резюме"
                     else -> tabs.firstOrNull { it.route == route }?.title ?: "Каталог"
                 }) },
                 navigationIcon = {
-                    if (isDetails || isFilters) {
+                    if (isDetails || isFilters || isProfileEdit || isResume) {
                         IconButton(onClick = { navController.popBackStack() }) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
                         }
@@ -93,7 +101,7 @@ fun StoreScreen(model: ProductViewModel) {
             )
         },
         bottomBar = {
-            if (!isDetails && !isFilters) {
+            if (!isDetails && !isFilters && !isProfileEdit && !isResume) {
                 NavigationBar {
                     tabs.forEach { tab ->
                         NavigationBarItem(
@@ -164,7 +172,23 @@ fun StoreScreen(model: ProductViewModel) {
                 }
             }
             composable("profile") {
-                EmptyScreen("Профиль будет добавлен позже")
+                ProfileScreen(
+                    model = profileModel,
+                    onEdit = {
+                        profileModel.edit()
+                        navController.navigate("editProfile")
+                    },
+                    onPreview = { uri ->
+                        pdfUri = uri
+                        navController.navigate("resume")
+                    }
+                )
+            }
+            composable("editProfile") {
+                EditProfileScreen(profileModel) { navController.popBackStack() }
+            }
+            composable("resume") {
+                ResumeScreen(pdfUri)
             }
         }
     }

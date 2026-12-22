@@ -11,12 +11,21 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import ru.urfu.fakestore.ui.StoreScreen
 import ru.urfu.fakestore.ui.ProductViewModel
+import ru.urfu.fakestore.ui.ProfileViewModel
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<ProductViewModel> {
         viewModelFactory {
             initializer {
                 (application as StoreApplication).container.createViewModel()
+            }
+        }
+    }
+
+    private val profileModel by viewModels<ProfileViewModel> {
+        viewModelFactory {
+            initializer {
+                (application as StoreApplication).container.createProfileViewModel()
             }
         }
     }
@@ -32,7 +41,7 @@ class MainActivity : ComponentActivity() {
                     surface = Color.White
                 )
             ) {
-                StoreScreen(model)
+                StoreScreen(model, profileModel)
             }
         }
     }
