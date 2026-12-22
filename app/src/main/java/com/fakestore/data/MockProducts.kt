@@ -1,7 +1,7 @@
-package ru.urfu.fakestore.data
+package com.fakestore.data
 
-import ru.urfu.fakestore.model.Product
-import ru.urfu.fakestore.model.Rating
+import com.fakestore.model.Product
+import com.fakestore.model.Rating
 
 object MockProducts {
     val products = listOf(

@@ -1,4 +1,4 @@
-package ru.urfu.fakestore.ui
+package com.fakestore.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,9 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import ru.urfu.fakestore.model.Product
-import ru.urfu.fakestore.model.categoryName
-import ru.urfu.fakestore.model.priceText
+import com.fakestore.model.Product
+import com.fakestore.model.categoryName
+import com.fakestore.model.priceText
 
 @Composable
 fun CatalogScreen(products: List<Product>, onProductClick: (Int) -> Unit) {

@@ -1,12 +1,12 @@
-package ru.urfu.fakestore
+package com.fakestore
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import ru.urfu.fakestore.data.MockProducts
-import ru.urfu.fakestore.model.categoryName
-import ru.urfu.fakestore.model.priceText
+import com.fakestore.data.MockProducts
+import com.fakestore.model.categoryName
+import com.fakestore.model.priceText
 
 class MockProductsTest {
     @Test
