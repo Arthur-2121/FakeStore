@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "ru.urfu.fakestore"
+    namespace = "com.fakestore"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "ru.urfu.fakestore"
+        applicationId = "com.fakestore"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
