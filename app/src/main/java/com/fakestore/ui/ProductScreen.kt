@@ -1,4 +1,4 @@
-package ru.urfu.fakestore.ui
+package com.fakestore.ui
 
 import coil.compose.AsyncImage
 import androidx.compose.foundation.background
@@ -24,10 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import ru.urfu.fakestore.R
-import ru.urfu.fakestore.domain.model.Product
-import ru.urfu.fakestore.domain.model.categoryName
-import ru.urfu.fakestore.domain.model.priceText
+import com.fakestore.R
+import com.fakestore.domain.model.Product
+import com.fakestore.domain.model.categoryName
+import com.fakestore.domain.model.priceText
 
 @Composable
 fun ProductScreen(product: Product) {

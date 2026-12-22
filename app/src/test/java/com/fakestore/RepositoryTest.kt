@@ -1,4 +1,4 @@
-package ru.urfu.fakestore
+package com.fakestore
 
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
@@ -9,10 +9,10 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException
-import ru.urfu.fakestore.data.ProductRepositoryImpl
-import ru.urfu.fakestore.data.RetrofitClient
-import ru.urfu.fakestore.domain.GetProduct
-import ru.urfu.fakestore.domain.GetProducts
+import com.fakestore.data.ProductRepositoryImpl
+import com.fakestore.data.RetrofitClient
+import com.fakestore.domain.GetProduct
+import com.fakestore.domain.GetProducts
 
 class RepositoryTest {
     private lateinit var server: MockWebServer

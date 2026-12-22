@@ -1,4 +1,4 @@
-package ru.urfu.fakestore.domain.model
+package com.fakestore.domain.model
 
 import java.util.Locale
 

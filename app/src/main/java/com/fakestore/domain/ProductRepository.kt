@@ -1,6 +1,6 @@
-package ru.urfu.fakestore.domain
+package com.fakestore.domain
 
-import ru.urfu.fakestore.domain.model.Product
+import com.fakestore.domain.model.Product
 
 interface ProductRepository {
     suspend fun getProducts(category: String?): List<Product>

@@ -1,4 +1,4 @@
-package ru.urfu.fakestore.data
+package com.fakestore.data
 
 import retrofit2.http.GET
 import retrofit2.http.Path

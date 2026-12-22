@@ -1,7 +1,7 @@
-package ru.urfu.fakestore.data
+package com.fakestore.data
 
-import ru.urfu.fakestore.domain.model.Product
-import ru.urfu.fakestore.domain.model.Rating
+import com.fakestore.domain.model.Product
+import com.fakestore.domain.model.Rating
 
 data class ProductDto(
     val id: Int,

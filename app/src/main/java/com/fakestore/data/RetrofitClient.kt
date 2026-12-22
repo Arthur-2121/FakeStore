@@ -1,4 +1,4 @@
-package ru.urfu.fakestore.data
+package com.fakestore.data
 
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit

@@ -1,4 +1,4 @@
-package ru.urfu.fakestore.ui
+package com.fakestore.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

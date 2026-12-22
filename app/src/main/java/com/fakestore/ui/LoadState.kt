@@ -1,4 +1,4 @@
-package ru.urfu.fakestore.ui
+package com.fakestore.ui
 
 sealed interface LoadState<out T> {
     object Loading : LoadState<Nothing>

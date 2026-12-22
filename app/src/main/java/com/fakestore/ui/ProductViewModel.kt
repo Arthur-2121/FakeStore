@@ -1,4 +1,4 @@
-package ru.urfu.fakestore.ui
+package com.fakestore.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
-import ru.urfu.fakestore.domain.GetProduct
-import ru.urfu.fakestore.domain.GetProducts
-import ru.urfu.fakestore.domain.model.Product
+import com.fakestore.domain.GetProduct
+import com.fakestore.domain.GetProducts
+import com.fakestore.domain.model.Product
 import java.io.IOException
 
 class ProductViewModel(

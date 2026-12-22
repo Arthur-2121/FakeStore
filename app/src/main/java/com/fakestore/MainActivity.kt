@@ -1,4 +1,4 @@
-package ru.urfu.fakestore
+package com.fakestore
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,12 +9,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
-import ru.urfu.fakestore.ui.StoreScreen
-import ru.urfu.fakestore.ui.ProductViewModel
-import ru.urfu.fakestore.data.ProductRepositoryImpl
-import ru.urfu.fakestore.data.RetrofitClient
-import ru.urfu.fakestore.domain.GetProducts
-import ru.urfu.fakestore.domain.GetProduct
+import com.fakestore.ui.StoreScreen
+import com.fakestore.ui.ProductViewModel
+import com.fakestore.data.ProductRepositoryImpl
+import com.fakestore.data.RetrofitClient
+import com.fakestore.domain.GetProducts
+import com.fakestore.domain.GetProduct
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<ProductViewModel> {
