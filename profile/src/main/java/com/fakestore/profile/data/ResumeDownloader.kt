@@ -1,4 +1,4 @@
-package com.fakestore.data
+package com.fakestore.profile.data
 
 import okhttp3.OkHttpClient
 import okhttp3.Request

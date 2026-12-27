@@ -1,5 +1,13 @@
 package com.fakestore.ui
 
+import com.fakestore.core.LoadState
+import com.fakestore.core.LoadingScreen
+import com.fakestore.core.ErrorScreen
+import com.fakestore.profile.ui.ProfileViewModel
+import com.fakestore.profile.ui.ProfileScreen
+import com.fakestore.profile.ui.EditProfileScreen
+import com.fakestore.profile.ui.ResumeScreen
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding

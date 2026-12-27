@@ -1,4 +1,4 @@
-package com.fakestore.reminder
+package com.fakestore.profile.reminder
 
 import android.Manifest
 import android.app.Notification
@@ -10,7 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import com.fakestore.R
+import com.fakestore.profile.R
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

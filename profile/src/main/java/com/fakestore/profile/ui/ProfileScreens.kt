@@ -1,4 +1,4 @@
-package com.fakestore.ui
+package com.fakestore.profile.ui
 
 import android.Manifest
 import android.app.TimePickerDialog
@@ -49,8 +49,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.fakestore.R
-import com.fakestore.domain.model.ReminderTime
+import com.fakestore.profile.R
+import com.fakestore.profile.domain.model.ReminderTime
 import java.util.Calendar
 
 @Composable

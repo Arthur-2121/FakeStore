@@ -1,4 +1,4 @@
-package com.fakestore.data
+package com.fakestore.profile.data
 
 import android.content.Context
 import android.net.Uri
@@ -6,8 +6,8 @@ import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.fakestore.domain.ProfileRepository
-import com.fakestore.domain.model.Profile
+import com.fakestore.profile.domain.ProfileRepository
+import com.fakestore.profile.domain.model.Profile
 import java.io.File
 import java.io.IOException
 

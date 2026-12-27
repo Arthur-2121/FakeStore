@@ -1,4 +1,4 @@
-package com.fakestore.ui
+package com.fakestore.profile.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -6,10 +6,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import com.fakestore.domain.ProfileRepository
-import com.fakestore.domain.model.Profile
-import com.fakestore.domain.model.ReminderTime
-import com.fakestore.reminder.ReminderScheduler
+import com.fakestore.profile.domain.ProfileRepository
+import com.fakestore.profile.domain.model.Profile
+import com.fakestore.profile.domain.model.ReminderTime
+import com.fakestore.profile.reminder.ReminderScheduler
 
 class ProfileViewModel(
     private val repository: ProfileRepository,

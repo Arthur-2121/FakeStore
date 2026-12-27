@@ -1,5 +1,7 @@
-package com.fakestore.ui
+package com.fakestore.profile.ui
 
+import com.fakestore.core.LoadState
+import com.fakestore.core.LoadingScreen
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer

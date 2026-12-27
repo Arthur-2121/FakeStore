@@ -1,6 +1,6 @@
-package com.fakestore
+package com.fakestore.profile
 
-import com.fakestore.domain.model.ReminderTime
+import com.fakestore.profile.domain.model.ReminderTime
 import org.junit.Assert.*
 import org.junit.Test
 import java.util.Calendar

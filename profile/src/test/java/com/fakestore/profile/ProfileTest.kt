@@ -1,4 +1,4 @@
-package com.fakestore
+package com.fakestore.profile
 
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -6,8 +6,8 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import com.fakestore.data.ResumeDownloader
-import com.fakestore.domain.model.Profile
+import com.fakestore.profile.data.ResumeDownloader
+import com.fakestore.profile.domain.model.Profile
 import java.io.IOException
 import java.io.File
 

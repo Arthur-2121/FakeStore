@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "FakeStore"
-include(":app")
+include(":app", ":core", ":profile")

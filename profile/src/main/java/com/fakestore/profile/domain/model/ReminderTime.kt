@@ -1,4 +1,4 @@
-package com.fakestore.domain.model
+package com.fakestore.profile.domain.model
 
 import java.util.Calendar
 import java.util.Locale

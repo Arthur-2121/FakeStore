@@ -1,4 +1,4 @@
-package com.fakestore.ui
+package com.fakestore.core
 
 sealed interface LoadState<out T> {
     object Loading : LoadState<Nothing>
