@@ -1,6 +1,6 @@
-package com.fakestore.domain
+package com.fakestore.profile.domain
 
-import com.fakestore.domain.model.Profile
+import com.fakestore.profile.domain.model.Profile
 
 interface ProfileRepository {
     fun load(): Profile

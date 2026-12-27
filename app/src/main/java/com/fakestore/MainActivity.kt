@@ -11,7 +11,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import com.fakestore.ui.StoreScreen
 import com.fakestore.ui.ProductViewModel
-import com.fakestore.ui.ProfileViewModel
+import com.fakestore.profile.ui.ProfileViewModel
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<ProductViewModel> {

@@ -1,4 +1,4 @@
-package com.fakestore.reminder
+package com.fakestore.profile.reminder
 
 import android.app.AlarmManager
 import android.app.NotificationManager

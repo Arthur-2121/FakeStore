@@ -1,5 +1,9 @@
 package com.fakestore.ui
 
+import com.fakestore.core.LoadState
+import com.fakestore.core.LoadingScreen
+import com.fakestore.core.ErrorScreen
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

@@ -1,4 +1,4 @@
-package com.fakestore.ui
+package com.fakestore.core
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

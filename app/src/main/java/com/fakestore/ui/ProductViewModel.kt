@@ -1,5 +1,7 @@
 package com.fakestore.ui
 
+import com.fakestore.core.LoadState
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
