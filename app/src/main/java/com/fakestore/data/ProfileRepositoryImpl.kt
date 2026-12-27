@@ -19,7 +19,8 @@ class ProfileRepositoryImpl(private val context: Context) : ProfileRepository {
     override fun load() = Profile(
         fullName = preferences.getString("fullName", "") ?: "",
         avatarUri = preferences.getString("avatarUri", "") ?: "",
-        resumeUrl = preferences.getString("resumeUrl", "") ?: ""
+        resumeUrl = preferences.getString("resumeUrl", "") ?: "",
+        classTime = preferences.getString("classTime", "") ?: ""
     )
 
     override suspend fun save(profile: Profile) = withContext(Dispatchers.IO) {
@@ -27,6 +28,7 @@ class ProfileRepositoryImpl(private val context: Context) : ProfileRepository {
             .putString("fullName", profile.fullName)
             .putString("avatarUri", profile.avatarUri)
             .putString("resumeUrl", profile.resumeUrl)
+            .putString("classTime", profile.classTime)
             .commit()
         if (!saved) throw IOException("Не удалось сохранить профиль")
         // После сохранения оставляем только выбранную фотографию.

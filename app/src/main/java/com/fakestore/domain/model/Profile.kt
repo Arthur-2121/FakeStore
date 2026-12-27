@@ -5,7 +5,8 @@ import java.net.URI
 data class Profile(
     val fullName: String = "",
     val avatarUri: String = "",
-    val resumeUrl: String = ""
+    val resumeUrl: String = "",
+    val classTime: String = ""
 ) {
     fun isResumeUrlValid(): Boolean {
         if (resumeUrl.isBlank()) return true

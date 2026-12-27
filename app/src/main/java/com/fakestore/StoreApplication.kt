@@ -9,6 +9,7 @@ import com.fakestore.data.FilterPreferences
 import com.fakestore.data.ProductRepositoryImpl
 import com.fakestore.data.ProfileRepositoryImpl
 import com.fakestore.ui.ProfileViewModel
+import com.fakestore.reminder.ReminderScheduler
 import com.fakestore.data.RetrofitClient
 import com.fakestore.domain.GetProduct
 import com.fakestore.domain.GetProducts
@@ -29,7 +30,9 @@ class StoreContainer(context: Context) {
     private val favorites = FavoriteRepositoryImpl(database.favoriteDao())
     private val products = ProductRepositoryImpl(RetrofitClient.api)
 
-    fun createProfileViewModel() = ProfileViewModel(profile)
+    private val reminders = ReminderScheduler(context)
+
+    fun createProfileViewModel() = ProfileViewModel(profile, reminders)
 
     fun createViewModel() = ProductViewModel(
         GetProducts(products), GetProduct(products), preferences, filterCache, favorites
