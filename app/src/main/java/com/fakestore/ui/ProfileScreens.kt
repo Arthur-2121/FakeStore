@@ -1,6 +1,11 @@
 package com.fakestore.ui
 
+import android.Manifest
+import android.app.TimePickerDialog
 import android.content.ActivityNotFoundException
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +29,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -39,9 +45,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.fakestore.R
+import com.fakestore.domain.model.ReminderTime
+import java.util.Calendar
 
 @Composable
 fun ProfileScreen(model: ProfileViewModel, onEdit: () -> Unit, onPreview: (String) -> Unit) {
@@ -73,6 +83,9 @@ fun ProfileScreen(model: ProfileViewModel, onEdit: () -> Unit, onPreview: (Strin
     ) {
         Avatar(profile.avatarUri, Modifier.size(140.dp))
         Text(profile.fullName.ifBlank { "Имя не указано" }, style = MaterialTheme.typography.headlineSmall)
+        if (profile.classTime.isNotBlank()) {
+            Text("Время любимой пары: ${profile.classTime}")
+        }
         Button(onClick = onEdit, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text("Редактировать профиль")
         }
@@ -93,6 +106,8 @@ fun EditProfileScreen(model: ProfileViewModel, onDone: () -> Unit) {
     val busy by model.busy.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
     val saved by model.saved.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val timeIsValid = ReminderTime.parse(draft.classTime) != null
     var showSources by rememberSaveable { mutableStateOf(false) }
     var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -102,6 +117,22 @@ fun EditProfileScreen(model: ProfileViewModel, onDone: () -> Unit) {
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         if (success) cameraUri?.let(model::cameraResult)
         cameraUri = null
+    }
+
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) model.save()
+        else model.showError("Разрешите уведомления в настройках приложения")
+    }
+    val alarmSettings = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (model.canScheduleReminder()) {
+            model.clearError()
+        } else {
+            model.showError("Без разрешения нельзя поставить точное напоминание")
+        }
     }
 
     LaunchedEffect(saved) {
@@ -136,8 +167,73 @@ fun EditProfileScreen(model: ProfileViewModel, onDone: () -> Unit) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        Button(onClick = model::save, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-            Text("Готово")
+        OutlinedTextField(
+            value = draft.classTime,
+            onValueChange = model::setClassTime,
+            label = { Text("Время любимой пары") },
+            placeholder = { Text("HH:mm") },
+            isError = !timeIsValid,
+            supportingText = {
+                if (!timeIsValid) Text("Введите время в формате HH:mm")
+                else Text("Напоминание на сегодня")
+            },
+            trailingIcon = {
+                IconButton(
+                    enabled = !busy,
+                    onClick = {
+                        val now = Calendar.getInstance()
+                        val (hour, minute) = ReminderTime.parse(draft.classTime)
+                            ?: (now.get(Calendar.HOUR_OF_DAY) to now.get(Calendar.MINUTE))
+                        TimePickerDialog(context, { _, h, m ->
+                            model.setClassTime(ReminderTime.format(h, m))
+                        }, hour, minute, true).show()
+                    }
+                ) {
+                    Icon(painterResource(R.drawable.ic_reminder), contentDescription = "Выбрать время")
+                }
+            },
+            enabled = !busy,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Button(
+            onClick = {
+                if (model.validateDraft()) {
+                    when {
+                        !model.canScheduleReminder() -> {
+                            try {
+                                alarmSettings.launch(Intent(
+                                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    Uri.parse("package:${context.packageName}")
+                                ))
+                            } catch (e: ActivityNotFoundException) {
+                                model.showError("Разрешите точные напоминания в настройках телефона")
+                            }
+                        }
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                            PackageManager.PERMISSION_GRANTED ->
+                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        !model.notificationsEnabled() ->
+                            model.showError("Включите уведомления в настройках приложения")
+                        else -> model.save()
+                    }
+                }
+            },
+            enabled = !busy && timeIsValid,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Готово") }
+        if (error?.contains("уведомления", ignoreCase = true) == true) {
+            TextButton(onClick = {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    }
+                } else {
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+                }
+                context.startActivity(intent)
+            }) { Text("Настройки уведомлений") }
         }
         if (busy) CircularProgressIndicator()
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

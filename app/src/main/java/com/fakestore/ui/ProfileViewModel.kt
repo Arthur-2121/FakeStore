@@ -8,8 +8,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.fakestore.domain.ProfileRepository
 import com.fakestore.domain.model.Profile
+import com.fakestore.domain.model.ReminderTime
+import com.fakestore.reminder.ReminderScheduler
 
-class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() {
+class ProfileViewModel(
+    private val repository: ProfileRepository,
+    private val reminders: ReminderScheduler
+) : ViewModel() {
     private val _profile = MutableStateFlow(repository.load())
     val profile = _profile.asStateFlow()
 
@@ -42,6 +47,26 @@ class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() 
         _draft.value = _draft.value.copy(resumeUrl = url)
     }
 
+    fun setClassTime(time: String) {
+        _draft.value = _draft.value.copy(classTime = time)
+        _error.value = null
+    }
+
+    fun canScheduleReminder(): Boolean = reminders.canSchedule()
+    fun notificationsEnabled(): Boolean = reminders.notificationsEnabled()
+
+    fun validateDraft(): Boolean {
+        val value = _draft.value
+        _error.value = when {
+            !value.copy(resumeUrl = value.resumeUrl.trim()).isResumeUrlValid() ->
+                "Введите ссылку HTTPS на PDF"
+            ReminderTime.parse(value.classTime) == null -> "Введите время в формате HH:mm"
+            ReminderTime.todayMillis(value.classTime) == null -> "Выберите время позже текущего на сегодня"
+            else -> null
+        }
+        return _error.value == null
+    }
+
     fun selectPhoto(uri: String) = action {
         val localUri = repository.copyAvatar(uri)
         _draft.value = _draft.value.copy(avatarUri = localUri)
@@ -63,15 +88,22 @@ class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() 
             fullName = _draft.value.fullName.trim(),
             resumeUrl = _draft.value.resumeUrl.trim()
         )
-        if (!value.isResumeUrlValid()) {
-            _error.value = "Введите ссылку HTTPS на PDF"
+        if (!validateDraft()) return
+        if (!canScheduleReminder() || !notificationsEnabled()) {
+            _error.value = "Разрешите точные напоминания и уведомления"
             return
         }
+        val time = ReminderTime.todayMillis(value.classTime) ?: return
         action {
             repository.save(value)
             _profile.value = value
             _draft.value = value
-            _saved.value = true
+            try {
+                reminders.schedule(time, value.fullName)
+                _saved.value = true
+            } catch (e: SecurityException) {
+                _error.value = "Не удалось поставить напоминание. Проверьте разрешения."
+            }
         }
     }
 
